@@ -1,0 +1,4 @@
+- name: Restart AdGuard
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/adguard"
+    state: restarted

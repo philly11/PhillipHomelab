@@ -6,3 +6,5 @@
     - docker
     - caddy
     - monitoring
+    - adguard
+    - uptime_kuma

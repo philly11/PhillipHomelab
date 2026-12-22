@@ -1,0 +1,30 @@
+- name: Create the AdGuard folder
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/adguard"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0755"
+
+- name: Copy the compose file
+  ansible.builtin.copy:
+    src: compose.yaml
+    dest: "{{ apps_dir }}/adguard/compose.yaml"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0644"
+  notify: Restart AdGuard
+
+- name: Open the firewall for DNS and the panel
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+  loop:
+    - { port: "53", proto: any }
+    - { port: "8080", proto: tcp }
+
+- name: Start AdGuard
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/adguard"
+    state: present
