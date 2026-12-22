@@ -1,0 +1,37 @@
+- name: Create the monitoring folder
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/monitoring"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0755"
+
+- name: Write the compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ apps_dir }}/monitoring/compose.yaml"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0644"
+  notify: Restart monitoring
+
+- name: Copy the Prometheus config
+  ansible.builtin.copy:
+    src: prometheus.yml
+    dest: "{{ apps_dir }}/monitoring/prometheus.yml"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0644"
+  notify: Restart monitoring
+
+- name: Let containers reach node_exporter
+  community.general.ufw:
+    rule: allow
+    from_ip: 172.16.0.0/12
+    port: "9100"
+    proto: tcp
+
+- name: Start the monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/monitoring"
+    state: present
