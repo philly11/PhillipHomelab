@@ -1,0 +1,35 @@
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Keep running with the lid closed
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/logind.conf
+    regexp: "^#?{{ item }}="
+    line: "{{ item }}=ignore"
+  loop:
+    - HandleLidSwitch
+    - HandleLidSwitchExternalPower
+    - HandleLidSwitchDocked
+  notify: Restart logind
+
+- name: Disable SSH password login
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-nopass.conf
+    content: "PasswordAuthentication no\n"
+    mode: "0644"
+  notify: Restart ssh
+
+- name: Allow SSH through the firewall
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+
+- name: Trust traffic from Tailscale
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in

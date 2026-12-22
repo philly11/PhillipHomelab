@@ -1,0 +1,6 @@
+- name: Configure Phillipserver
+  hosts: servers
+  become: true
+  roles:
+    - base
+    - docker

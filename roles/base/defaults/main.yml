@@ -1,0 +1,7 @@
+base_packages:
+  - htop
+  - curl
+  - tmux
+  - rfkill
+  - ufw
+  - unattended-upgrades
