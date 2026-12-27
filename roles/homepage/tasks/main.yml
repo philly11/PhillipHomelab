@@ -1,0 +1,44 @@
+- name: Create the Homepage folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0755"
+  loop:
+    - "{{ apps_dir }}/homepage"
+    - "{{ apps_dir }}/homepage/config"
+
+- name: Copy the compose file
+  ansible.builtin.copy:
+    src: compose.yaml
+    dest: "{{ apps_dir }}/homepage/compose.yaml"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0644"
+
+- name: Write the secrets file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ apps_dir }}/homepage/.env"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Copy the Homepage config
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ apps_dir }}/homepage/config/{{ item }}"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0644"
+  loop:
+    - settings.yaml
+    - widgets.yaml
+    - services.yaml
+
+- name: Start Homepage
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/homepage"
+    state: present

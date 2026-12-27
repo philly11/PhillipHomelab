@@ -1,0 +1,17 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: dash.home
+      HOMEPAGE_VAR_ADGUARD_USER: ${ADGUARD_USER}
+      HOMEPAGE_VAR_ADGUARD_PASS: ${ADGUARD_PASS}
+    volumes:
+      - ./config:/app/config
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
