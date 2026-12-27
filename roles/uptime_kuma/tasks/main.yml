@@ -6,9 +6,9 @@
     group: "{{ admin_user }}"
     mode: "0755"
 
-- name: Copy the compose file
-  ansible.builtin.copy:
-    src: compose.yaml
+- name: Write the compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
     dest: "{{ apps_dir }}/uptime-kuma/compose.yaml"
     owner: "{{ admin_user }}"
     group: "{{ admin_user }}"

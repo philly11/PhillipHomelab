@@ -9,6 +9,10 @@ services:
       - uptime-kuma:/app/data
     networks:
       - proxy
+    extra_hosts:
+      - "{{ tailscale_fqdn }}:{{ tailscale_ip }}"
+
+      
 
 volumes:
   uptime-kuma:
@@ -17,3 +21,4 @@ volumes:
 networks:
   proxy:
     external: true
+

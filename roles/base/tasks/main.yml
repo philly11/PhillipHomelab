@@ -33,3 +33,10 @@
     rule: allow
     interface: tailscale0
     direction: in
+
+- name: Shut down cleanly on a short press of the power button
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/logind.conf
+    regexp: "^#?HandlePowerKey="
+    line: "HandlePowerKey=poweroff"
+  notify: Restart logind

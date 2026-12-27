@@ -2,3 +2,12 @@
   community.docker.docker_compose_v2:
     project_src: "{{ apps_dir }}/caddy"
     state: restarted
+- name: Let containers reach Caddy through the host
+  community.general.ufw:
+    rule: allow
+    from_ip: 172.16.0.0/12
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "80"
+    - "443"

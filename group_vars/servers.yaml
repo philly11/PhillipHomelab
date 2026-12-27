@@ -1,3 +1,4 @@
 admin_user: philly11
 apps_dir: "/home/{{ admin_user }}/docker"
 tailscale_fqdn: phillipserver.tail758c74.ts.net
+tailscale_ip: 100.109.50.43
