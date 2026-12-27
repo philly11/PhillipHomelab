@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily server backup
+
+[Timer]
+OnCalendar=*-*-* 03:30
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

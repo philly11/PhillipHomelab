@@ -5,3 +5,9 @@ tailscale_ip: 100.109.50.43
 adguard_user: "{{ vault_adguard_user }}"
 adguard_pass: "{{ vault_adguard_pass }}"
 ansible_python_interpreter: /usr/bin/python3
+restic_repository: "s3:https://s3.us-west-004.backblazeb2.com/phillipserver-backup-7421"
+restic_key_id: "{{ vault_restic_key_id }}"
+restic_app_key: "{{ vault_restic_app_key }}"
+restic_password: "{{ vault_restic_password }}"
+kuma_push_backup: "{{ vault_kuma_push_backup }}"
+kuma_push_disk: "{{ vault_kuma_push_disk }}"

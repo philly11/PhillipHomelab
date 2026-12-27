@@ -1,0 +1,17 @@
+#!/bin/bash
+# Report disk usage to Uptime Kuma; alarm above 90 %
+set -euo pipefail
+
+TOKEN="{{ kuma_push_disk }}"
+LIMIT=90
+
+USAGE=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+
+if [ "$USAGE" -ge "$LIMIT" ]; then
+  STATUS=down
+else
+  STATUS=up
+fi
+
+curl -fsS --retry 3 -o /dev/null \
+  "http://localhost:3001/api/push/$TOKEN?status=$STATUS&msg=Disk%20${USAGE}%25%20used"

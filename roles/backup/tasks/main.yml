@@ -1,0 +1,62 @@
+- name: Install restic
+  ansible.builtin.apt:
+    name: restic
+    state: present
+
+- name: Install the backup script
+  ansible.builtin.copy:
+    src: backup.sh
+    dest: /usr/local/bin/backup.sh
+    mode: "0755"
+
+- name: Install the disk check script
+  ansible.builtin.template:
+    src: disk-check.sh.j2
+    dest: /usr/local/bin/disk-check.sh
+    mode: "0755"
+  no_log: true
+
+- name: Write the restic settings
+  ansible.builtin.template:
+    src: restic-env.j2
+    dest: /root/.restic-env
+    mode: "0600"
+  no_log: true
+
+- name: Write the restic password
+  ansible.builtin.template:
+    src: restic-password.j2
+    dest: /root/.restic-password
+    mode: "0600"
+  no_log: true
+
+- name: Install the backup service
+  ansible.builtin.template:
+    src: backup.service.j2
+    dest: /etc/systemd/system/backup.service
+    mode: "0644"
+  no_log: true
+  notify: Reload systemd
+
+- name: Install the timers and the disk check service
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - backup.timer
+    - disk-check.service
+    - disk-check.timer
+  notify: Reload systemd
+
+- name: Apply systemd changes before enabling the timers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start the timers
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - backup.timer
+    - disk-check.timer
